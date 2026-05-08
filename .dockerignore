@@ -1,0 +1,19 @@
+.venv/
+.git/
+.env
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+.DS_Store
+.idea/
+.vscode/
+
+# Generated at container startup — don't bake stale data into the image
+src/data/faiss_index/
+src/data/articles.json
+src/data/metadata.json
+src/data/portfolio.json
