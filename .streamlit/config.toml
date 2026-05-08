@@ -1,0 +1,6 @@
+[server]
+fileWatcherType = "none"    # disables the watcher that triggers torchvision warnings
+
+[ui]
+hideTopBar = false          # keeps the hamburger menu
+toolbarMode = "minimal"

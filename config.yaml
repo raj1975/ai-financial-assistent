@@ -1,0 +1,47 @@
+# AI Finance Assistant Configuration
+
+llm:
+  provider: anthropic   # options: anthropic, google
+  anthropic:
+    model: claude-sonnet-4-6
+    max_tokens: 1024
+    temperature: 0.7
+  google:
+    model: gemini-2.0-flash-lite
+    max_tokens: 1024
+    temperature: 0.7
+
+rag:
+  chunk_size: 500
+  chunk_overlap: 50
+  top_k: 5                     # number of retrieved chunks per query
+  embedding_model: all-MiniLM-L6-v2  # sentence-transformers model
+  faiss_index_path: src/data/faiss_index
+
+market_data:
+  primary_provider: yfinance   # options: yfinance, alpha_vantage
+  cache_ttl_minutes: 30
+  max_retries: 3
+  retry_backoff_factor: 2      # exponential backoff multiplier
+
+agents:
+  enabled:
+    - finance_qa
+    - portfolio_analysis
+    - market_analysis
+    - goal_planning
+    - news_synthesizer
+    - tax_education
+
+workflow:
+  max_iterations: 10
+  thread_id_prefix: "session"
+
+streamlit:
+  page_title: AI Finance Assistant
+  page_icon: "💰"
+  tabs:
+    - Chat
+    - Portfolio
+    - Market
+    - Goals

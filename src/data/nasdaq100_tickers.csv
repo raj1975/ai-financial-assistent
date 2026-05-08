@@ -1,0 +1,102 @@
+ticker,name,sector,sub_industry
+AAPL,Apple Inc.,Technology,Computer Manufacturing
+ABNB,Airbnb,Consumer Discretionary,Diversified Commercial Services
+ADBE,Adobe Inc.,Technology,Computer Software
+ADI,Analog Devices,Technology,Semiconductors
+ADP,Automatic Data Processing,Industrials,Diversified Commercial Services
+ADSK,Autodesk,Technology,Computer Software
+AEP,American Electric Power,Utilities,Electric Utilities
+ALNY,Alnylam Pharmaceuticals,Health Care,Biotechnology
+AMAT,Applied Materials,Technology,Semiconductors
+AMD,Advanced Micro Devices,Technology,Semiconductors
+AMGN,Amgen,Health Care,Biotechnology
+AMZN,Amazon,Consumer Discretionary,Catalog/Specialty Distribution
+APP,AppLovin,Technology,Computer Software
+ARM,Arm Holdings,Technology,Semiconductors
+ASML,ASML Holding,Technology,Industrial Machinery
+AVGO,Broadcom,Technology,Semiconductors
+AXON,Axon Enterprise,Industrials,Ordnance & Accessories
+BKNG,Booking Holdings,Consumer Discretionary,Transportation Services
+BKR,Baker Hughes,Energy,Oil Equipment & Services
+CCEP,Coca-Cola Europacific Partners,Consumer Staples,Soft Drinks
+CDNS,Cadence Design Systems,Technology,Computer Software
+CEG,Constellation Energy,Utilities,Electric Utilities
+CHTR,Charter Communications,Telecommunications,Cable & Other Pay Television Services
+CMCSA,Comcast,Telecommunications,Cable & Other Pay Television Services
+COST,Costco,Consumer Discretionary,Department/Specialty Retail Stores
+CPRT,Copart,Consumer Discretionary,Retail
+CRWD,CrowdStrike,Technology,Computer Software
+CSCO,Cisco,Telecommunications,Computer Communications Equipment
+CSGP,CoStar Group,Real Estate,Real Estate
+CSX,CSX Corporation,Industrials,Railroads
+CTAS,Cintas,Industrials,Garments & Clothing
+CTSH,Cognizant,Technology,EDP Services
+DASH,DoorDash,Technology,EDP Services
+DDOG,Datadog,Technology,Computer Software
+DXCM,DexCom,Health Care,Medical/Dental Instruments
+EA,Electronic Arts,Consumer Discretionary,Miscellaneous Amusement & Recreation Services
+EXC,Exelon,Utilities,Power Generation
+FANG,Diamondback Energy,Energy,Oil & Gas Production
+FAST,Fastenal,Industrials,Construction & Materials
+FER,Ferrovial,Industrials,"Military, Government, Technical"
+FTNT,Fortinet,Technology,Computer Peripheral Equipment
+GEHC,GE HealthCare,Health Care,Medical Electronics
+GILD,Gilead Sciences,Health Care,Biotechnology
+GOOG,Alphabet Inc. (Class C),Technology,Computer Software
+GOOGL,Alphabet Inc. (Class A),Technology,Computer Software
+HON,Honeywell,Industrials,Aerospace
+IDXX,Idexx Laboratories,Health Care,Biotechnology
+INSM,Insmed Incorporated,Health Care,Biotechnology
+INTC,Intel,Technology,Semiconductors
+INTU,Intuit,Technology,Computer Software
+ISRG,Intuitive Surgical,Health Care,Industrial Specialties
+KDP,Keurig Dr Pepper,Consumer Staples,Soft Drinks
+KHC,Kraft Heinz,Consumer Staples,Packaged Foods
+KLAC,KLA Corporation,Technology,Electronic Components
+LIN,Linde plc,Basic Materials,Major Chemicals
+LRCX,Lam Research,Technology,Industrial Machinery
+MAR,Marriott International,Consumer Discretionary,Hotels/Resorts
+MCHP,Microchip Technology,Technology,Semiconductors
+MDLZ,Mondelez International,Consumer Staples,Packaged Foods
+MELI,Mercado Libre,Consumer Discretionary,Catalog/Specialty Distribution
+META,Meta Platforms,Technology,Computer Software
+MNST,Monster Beverage,Consumer Staples,Soft Drinks
+MPWR,Monolithic Power Systems,Technology,Semiconductors
+MRVL,Marvell Technology,Technology,Semiconductors
+MSFT,Microsoft,Technology,Computer Software
+MSTR,MicroStrategy,Technology,Computer Software
+MU,Micron Technology,Technology,Semiconductors
+NFLX,"Netflix, Inc.",Consumer Discretionary,Consumer Electronics
+NVDA,Nvidia,Technology,Semiconductors
+NXPI,NXP Semiconductors,Technology,Semiconductors
+ODFL,Old Dominion Freight Line,Industrials,Trucking Freight/Courier Services
+ORLY,O'Reilly Automotive,Consumer Discretionary,Auto & Home Supply Stores
+PANW,Palo Alto Networks,Technology,Computer Peripheral Equipment
+PAYX,Paychex,Industrials,Diversified Commercial Services
+PCAR,Paccar,Consumer Discretionary,Motor Vehicles
+PDD,PDD Holdings,Technology,EDP Services
+PEP,PepsiCo,Consumer Staples,Soft Drinks
+PLTR,Palantir Technologies,Technology,Computer Software
+PYPL,PayPal,Industrials,Diversified Commercial Services
+QCOM,Qualcomm,Technology,Broadcasting & Communications Equipment
+REGN,Regeneron Pharmaceuticals,Health Care,Biotechnology
+ROP,Roper Technologies,Technology,Computer Software
+ROST,Ross Stores,Consumer Discretionary,Clothing/Shoe/Accessory Stores
+SBUX,Starbucks,Consumer Discretionary,Restaurants
+SHOP,Shopify,Technology,Computer Software
+SNDK,Sandisk,Technology,Electronic Components
+SNPS,Synopsys,Technology,Computer Software
+STX,Seagate Technology,Technology,Electronic Components
+TMUS,T-Mobile US,Telecommunications,Telecommunications Service Providers
+TRI,Thomson Reuters,Technology,Computer Software
+TSLA,"Tesla, Inc.",Consumer Discretionary,Automobiles & Parts
+TTWO,Take-Two Interactive,Consumer Discretionary,Miscellaneous Amusement & Recreation Services
+TXN,Texas Instruments,Technology,Semiconductors
+VRSK,Verisk Analytics,Industrials,Diversified Commercial Services
+VRTX,Vertex Pharmaceuticals,Health Care,Biotechnology
+WBD,Warner Bros. Discovery,Consumer Discretionary,Miscellaneous Amusement & Recreation Services
+WDAY,"Workday, Inc.",Technology,EDP Services
+WDC,Western Digital,Technology,Electronic Components
+WMT,Walmart,Consumer Discretionary,Department/Specialty Retail Stores
+XEL,Xcel Energy,Utilities,Power Generation
+ZS,Zscaler,Technology,EDP Services
