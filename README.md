@@ -200,8 +200,13 @@ ai-finance-assistant/
     ├── test_tax_education_agent.py
     ├── test_tax_tools.py
     ├── test_workflow.py
-    ├── test_mcp_server.py       # ← NEW: MCP tool unit tests (yfinance mocked)
-    └── test_mcp_client.py       # ← NEW: MCP client helper tests (no subprocess)
+    ├── test_mcp_server.py       # MCP tool unit tests (yfinance mocked)
+    ├── test_mcp_client.py       # MCP client helper tests (no subprocess)
+    ├── test_preprocessor.py     # Profanity gate, spell-check, Bedrock content normalisation
+    ├── test_base_agent.py       # _invoke Bedrock list normalisation, _safe_invoke, disclaimer
+    ├── test_session.py          # Portfolio persistence: load/save/clear (file I/O, no Streamlit)
+    ├── test_smoke.py            # End-to-end run_query() through compiled LangGraph + fence filter
+    └── test_llm_client.py       # LLM factory: correct class per provider, region config, bad provider
 ```
 
 ---
@@ -361,7 +366,7 @@ Coverage report:
 pytest tests/ --cov=src --cov-report=term-missing
 ```
 
-**Test suite:** 244 tests across all agents, MCP server/client, utilities, and the workflow graph. All tests use mocks — no API keys, network access, or MCP subprocess required.
+**Test suite:** 333 tests across all agents, MCP server/client, utilities, workflow graph, multi-agent router, preprocessor, base agent, LLM client factory, portfolio persistence, and full end-to-end smoke tests. All tests use mocks — no API keys, network access, or MCP subprocess required.
 
 ---
 
@@ -443,7 +448,7 @@ The FAISS index and articles are excluded from git (large binary + content licen
 | News sentiment | LLM-classified Bullish/Bearish/Neutral + impact score 1–5 |
 | Input safety | Spell-check (offline + LLM) + profanity filter with whitelist |
 | Disclaimer compliance | Every agent appends educational disclaimer |
-| Test coverage | 241 tests — all agents, MCP server/client, workflow, utilities |
+| Test coverage | 333 tests — agents, MCP, workflow, router, preprocessor, base agent, LLM factory, smoke |
 | Deployability | Provider-switchable LLM (Anthropic / Bedrock / Gemini) via single config change |
 
 ---

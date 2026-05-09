@@ -4,7 +4,7 @@ All LLM and agent calls are mocked so no API key is needed.
 """
 import pytest
 from unittest.mock import MagicMock, patch
-from src.workflow.router import _keyword_route, _llm_route, AGENTS, DEFAULT_AGENT
+from src.workflow.router import _keyword_route, _llm_route, _multi_agent_route, AGENTS, DEFAULT_AGENT
 from src.workflow.state import AgentState
 
 
@@ -58,6 +58,42 @@ class TestKeywordRouter:
 
 
 # ---------------------------------------------------------------------------
+# Router — multi-agent tier
+# ---------------------------------------------------------------------------
+class TestMultiAgentRouter:
+
+    def test_ticker_plus_tax_triggers_market_tax(self):
+        # ALL-CAPS ticker + tax word → market_analysis + tax_education
+        result = _multi_agent_route("How are AAPL gains taxed?")
+        assert result == ["market_analysis", "tax_education"]
+
+    def test_dividend_plus_tax_triggers_market_tax(self):
+        result = _multi_agent_route("How are dividends taxed?")
+        assert result == ["market_analysis", "tax_education"]
+
+    def test_pure_tax_question_does_not_trigger_market_tax(self):
+        # No ticker, no dividend/stock gain — should NOT match market+tax rule
+        # (regression test for the (?-i:) ticker pattern fix)
+        result = _multi_agent_route("What is the tax bracket for 2025?")
+        assert result is None or "market_analysis" not in result
+
+    def test_news_plus_portfolio_triggers_news_portfolio(self):
+        result = _multi_agent_route("Any news about my portfolio?")
+        assert result == ["news_synthesizer", "portfolio_analysis"]
+
+    def test_retirement_plus_ira_triggers_goal_tax(self):
+        result = _multi_agent_route("What is the best IRA for retirement?")
+        assert result == ["goal_planning", "tax_education"]
+
+    def test_capital_gains_on_holdings_triggers_tax_portfolio(self):
+        result = _multi_agent_route("What are the capital gains on my holdings?")
+        assert result == ["tax_education", "portfolio_analysis"]
+
+    def test_unrelated_query_returns_none(self):
+        assert _multi_agent_route("What is compound interest?") is None
+
+
+# ---------------------------------------------------------------------------
 # Router — LLM tier
 # _llm_route returns list[str] (supports multi-agent routing)
 # ---------------------------------------------------------------------------
@@ -100,6 +136,23 @@ class TestLLMRouter:
         llm = self._make_llm(agent_name)
         result = _llm_route("test query", llm)
         assert agent_name in result
+
+    def test_bedrock_list_content_normalised(self):
+        """_llm_route handles Bedrock list-of-blocks content format."""
+        llm = MagicMock()
+        llm.invoke.return_value = MagicMock(content=[
+            {"type": "text", "text": "finance_qa"},
+        ])
+        result = _llm_route("What is an ETF?", llm)
+        assert "finance_qa" in result
+
+    def test_multi_agent_comma_separated_response(self):
+        """LLM can return two agents separated by a comma."""
+        llm = self._make_llm("market_analysis,tax_education")
+        result = _llm_route("How is AAPL taxed?", llm)
+        assert "market_analysis" in result
+        assert "tax_education" in result
+        assert len(result) == 2
 
 
 # ---------------------------------------------------------------------------

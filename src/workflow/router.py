@@ -102,8 +102,10 @@ _MULTI_AGENT_RULES: list[tuple[re.Pattern, re.Pattern, list[str]]] = [
         ["tax_education", "portfolio_analysis"],
     ),
     # Market + tax: "AAPL gains tax", "how are dividends taxed"
+    # Note: ticker pattern uses (?-i:...) to require ALL-CAPS so generic words
+    # like "is" or "the" don't accidentally match the ticker portion.
     (
-        re.compile(r"\b[A-Z]{2,5}\b|dividend|stock\s+gain", re.IGNORECASE),
+        re.compile(r"(?-i:\b[A-Z]{2,5}\b)|dividend|stock\s+gain", re.IGNORECASE),
         re.compile(r"tax(ed|able)?|capital\s+gain|irs", re.IGNORECASE),
         ["market_analysis", "tax_education"],
     ),
