@@ -12,8 +12,5 @@ coverage.xml
 .idea/
 .vscode/
 
-# Generated at container startup — don't bake stale data into the image
-src/data/faiss_index/
-src/data/articles.json
-src/data/metadata.json
+# User-specific, never bake into image
 src/data/portfolio.json
