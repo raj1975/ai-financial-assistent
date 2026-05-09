@@ -76,7 +76,15 @@ class BaseAgent(ABC):
         """Calls the LLM and returns the response text."""
         messages = self._build_messages(query, context, history)
         response = self.llm.invoke(messages)
-        return response.content
+        content = response.content
+        # Bedrock Converse API returns content as a list of blocks:
+        # [{"type": "text", "text": "..."}]. Normalise to plain string.
+        if isinstance(content, list):
+            content = " ".join(
+                block.get("text", "") for block in content
+                if isinstance(block, dict) and block.get("type") == "text"
+            )
+        return content
 
     def _safe_invoke(self, query: str, context: str = "", history: list = None) -> str:
         """
