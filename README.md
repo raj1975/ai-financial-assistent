@@ -85,7 +85,7 @@ flowchart TD
 
 | Layer | Technology |
 |---|---|
-| LLM | Claude Sonnet (`claude-sonnet-4-6`) via Anthropic API |
+| LLM | Claude Sonnet (`claude-sonnet-4-6`) via Anthropic API, Amazon Bedrock, or Google Gemini |
 | Orchestration | LangGraph `StateGraph` + `MemorySaver` |
 | **MCP Server** | **`mcp` (FastMCP) — live prices + forex via stdio transport** |
 | **MCP Client** | **`langchain-mcp-adapters` — sync wrapper with background event loop** |
@@ -93,7 +93,8 @@ flowchart TD
 | Market data | `yfinance` with TTL cache; live prices also exposed via MCP |
 | Input safety | `pyspellchecker` (offline) + `better-profanity` filter |
 | UI | Streamlit + Plotly |
-| Deployment (HuggingFace) | Switch to Gemini Flash (free tier) via `config.yaml` |
+| AWS integration | `langchain-aws` (`ChatBedrockConverse`) for Amazon Bedrock provider |
+| Deployment | Docker + AWS ECS Express Mode (ALB + SSL auto-provisioned) |
 
 ---
 
@@ -139,7 +140,7 @@ ai-finance-assistant/
 ├── src/
 │   ├── core/
 │   │   ├── config.py            # Singleton config loader
-│   │   ├── llm_client.py        # LLM factory (Anthropic ↔ Google)
+│   │   ├── llm_client.py        # LLM factory (Anthropic / Amazon Bedrock / Google)
 │   │   └── base_agent.py        # Abstract BaseAgent — RAG, history, length guideline
 │   │
 │   ├── mcp_server/              # ← NEW: Model Context Protocol integration
@@ -226,8 +227,13 @@ cp .env.example .env
 Edit `.env`:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...     # Required for Claude (Anthropic)
+ANTHROPIC_API_KEY=sk-ant-...     # Required for Claude via Anthropic API
 GOOGLE_API_KEY=...               # Required only if switching to Gemini
+
+# Required only if using Amazon Bedrock provider
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_DEFAULT_REGION=us-east-1
 ```
 
 ### 3. Initialise Data (one-time)
@@ -288,11 +294,58 @@ market_data:
   cache_ttl_minutes: 30          # Live price cache TTL
 ```
 
-### Switching to Gemini (for HuggingFace / free-tier deployment)
+### Switching LLM providers
 
-1. Change `llm.provider` to `google` in `config.yaml`
-2. Set `GOOGLE_API_KEY` in `.env`
-3. Deploy — no other code changes needed
+Change `llm.provider` in `config.yaml` — no other code changes needed:
+
+| Provider | `config.yaml` value | Credential required |
+|---|---|---|
+| Anthropic (default) | `anthropic` | `ANTHROPIC_API_KEY` |
+| Amazon Bedrock | `bedrock` | AWS IAM credentials |
+| Google Gemini | `google` | `GOOGLE_API_KEY` |
+
+**Bedrock model ID must use the cross-region inference profile prefix:**
+```yaml
+llm:
+  provider: bedrock
+  bedrock:
+    model: us.anthropic.claude-sonnet-4-6   # note the "us." prefix
+    region: us-east-1
+```
+
+**Google Gemini** (free tier, suitable for HuggingFace deployment):
+```yaml
+llm:
+  provider: google
+```
+
+---
+
+## Docker / AWS ECS Deployment
+
+### Build and push image
+
+```bash
+# Build for linux/amd64 (required for ECS Fargate)
+docker buildx build --platform linux/amd64 -t ai-finance-assistant .
+
+# Tag and push to ECR
+docker tag ai-finance-assistant:latest <account>.dkr.ecr.us-east-1.amazonaws.com/ai-finance-assistant:latest
+docker push <account>.dkr.ecr.us-east-1.amazonaws.com/ai-finance-assistant:latest
+```
+
+**Important:** Build the FAISS index locally before building the Docker image. The `entrypoint.sh` checks for `src/data/faiss_index/index.faiss` at container startup; if missing it runs a limited article fetch — but article scraping sites block AWS IP ranges. Bake the index into the image instead:
+
+```bash
+python init_data.py          # build index locally first
+docker buildx build ...      # then build the image
+```
+
+### ECS Express Mode
+
+AWS ECS Express Mode auto-provisions an ALB, SSL certificate, and security groups. The app is accessible at `https://<id>.ecs.us-east-1.on.aws`. Pass AWS credentials as ECS task environment variables (not `.env` file).
+
+The app runs on port `8501` (Streamlit default). The ALB listener forwards HTTPS:443 traffic to this port.
 
 ---
 
@@ -308,7 +361,7 @@ Coverage report:
 pytest tests/ --cov=src --cov-report=term-missing
 ```
 
-**Test suite:** 241 tests across all agents, MCP server/client, utilities, and the workflow graph. All tests use mocks — no API keys, network access, or MCP subprocess required.
+**Test suite:** 244 tests across all agents, MCP server/client, utilities, and the workflow graph. All tests use mocks — no API keys, network access, or MCP subprocess required.
 
 ---
 
@@ -321,6 +374,9 @@ Every query passes through a preprocessor node before the router:
 
 ### MCP server (Milestone 11)
 A FastMCP server exposes `get_live_price`, `get_stock_quote_extended`, `get_exchange_rate`, and `convert_currency` over stdio transport. The `MarketAnalysisAgent` and `PortfolioAnalysisAgent` call these tools via a sync client wrapper. If MCP is unavailable, agents fall back to direct `yfinance` calls transparently.
+
+### Portfolio persistence across sessions
+When you tell the app about your holdings ("I own 50 shares of AAPL and 30 MSFT"), the parsed holdings are saved to `src/data/portfolio.json`. On the next app startup, the portfolio is automatically loaded into session state — no need to re-enter holdings every time. Use the "Clear portfolio" button in the sidebar to reset.
 
 ### Token streaming with "Thinking…" indicator
 Responses stream token-by-token using LangGraph's `stream_mode="messages"` and Streamlit's `st.write_stream()`. A "Thinking…" placeholder appears immediately on submission and is replaced by the first token. The running-athlete spinner shows in the browser header during processing.
@@ -349,8 +405,9 @@ Conversation history (last 10 turns) is passed explicitly to agents via `prior_h
 | `src/data/articles.json` | **Gitignored** | `python init_data.py` |
 | `src/data/faiss_index/` | **Gitignored** | `python init_data.py` |
 | `src/data/metadata.json` | **Gitignored** | `python init_data.py` |
+| `src/data/portfolio.json` | **Gitignored** | Written by app on first portfolio query |
 
-The FAISS index and articles are excluded from git (large binary + content licensing). Run `init_data.py` once after cloning.
+The FAISS index and articles are excluded from git (large binary + content licensing). Run `init_data.py` once after cloning. `portfolio.json` is user-specific and not checked in.
 
 ---
 
@@ -387,7 +444,7 @@ The FAISS index and articles are excluded from git (large binary + content licen
 | Input safety | Spell-check (offline + LLM) + profanity filter with whitelist |
 | Disclaimer compliance | Every agent appends educational disclaimer |
 | Test coverage | 241 tests — all agents, MCP server/client, workflow, utilities |
-| Deployability | Provider-switchable LLM (Anthropic → Gemini) via single config change |
+| Deployability | Provider-switchable LLM (Anthropic / Bedrock / Gemini) via single config change |
 
 ---
 
