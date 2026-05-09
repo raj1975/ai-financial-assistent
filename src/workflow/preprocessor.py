@@ -116,7 +116,10 @@ def _spell_correct(query: str, llm) -> str:
     ]
 
     def _invoke():
-        return llm.invoke(messages).content.strip()
+        content = llm.invoke(messages).content
+        if isinstance(content, list):
+            content = " ".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+        return content.strip()
 
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:

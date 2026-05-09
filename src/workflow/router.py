@@ -187,7 +187,10 @@ def _llm_route(query: str, llm) -> list[str]:
             HumanMessage(content=f"Route this query: {query}"),
         ]
         response = llm.invoke(messages)
-        raw = response.content.strip().lower().replace("-", "_")
+        content = response.content
+        if isinstance(content, list):
+            content = " ".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+        raw = content.strip().lower().replace("-", "_")
 
         # Parse comma-separated response
         parts = [p.strip() for p in raw.split(",")]

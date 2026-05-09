@@ -241,7 +241,11 @@ def make_synthesis_node(llm):
         ]
 
         try:
-            synthesis = llm.invoke(messages).content
+            raw = llm.invoke(messages).content
+            synthesis = (
+                raw if isinstance(raw, str)
+                else " ".join(b.get("text", "") for b in raw if isinstance(b, dict) and b.get("type") == "text")
+            )
         except Exception as exc:
             log.warning("Synthesis LLM call failed: %s — falling back to concatenation", exc)
             synthesis = "\n\n---\n\n".join(p for p in parts)
@@ -450,8 +454,17 @@ def stream_query(
     # Nodes whose LLM output we want to stream to the user.
     _STREAMING_NODES = {"run_agents", "synthesis"}
 
+    def _extract_text(content):
+        """Normalise Bedrock list content blocks to plain string."""
+        if isinstance(content, list):
+            return " ".join(
+                b.get("text", "") for b in content
+                if isinstance(b, dict) and b.get("type") == "text"
+            )
+        return content
+
     for chunk in _filter_json_fences(
-        msg.content
+        _extract_text(msg.content)
         for msg, meta in app.stream(initial_state, config, stream_mode="messages")
         if (
             hasattr(msg, "content")
