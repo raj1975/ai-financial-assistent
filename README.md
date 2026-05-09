@@ -74,7 +74,7 @@ flowchart TD
 
 | Node | Role |
 |---|---|
-| `preprocessor_node` | Spell-checks query (`pyspellchecker` offline + LLM correction); blocks profanity (`better-profanity`) |
+| `preprocessor_node` | Four sequential guardrails: (1) PII/PHI/secrets detection, (2) profanity filter, (3) out-of-scope block, (4) spell-check + LLM correction |
 | `router_node` | Tier 1: keyword/regex (zero cost). Tier 2: LLM classifier for ambiguous queries. Supports 1–2 agents per query. |
 | `run_agents_node` | Calls each selected agent in sequence; normalises all return shapes to `AgentState` |
 | `synthesis_node` | LLM-merges responses when 2 agents ran; passthrough for single-agent queries |
@@ -366,16 +366,22 @@ Coverage report:
 pytest tests/ --cov=src --cov-report=term-missing
 ```
 
-**Test suite:** 333 tests across all agents, MCP server/client, utilities, workflow graph, multi-agent router, preprocessor, base agent, LLM client factory, portfolio persistence, and full end-to-end smoke tests. All tests use mocks — no API keys, network access, or MCP subprocess required.
+**Test suite:** 376 tests across all agents, MCP server/client, utilities, workflow graph, multi-agent router, preprocessor, base agent, LLM client factory, portfolio persistence, and full end-to-end smoke tests. All tests use mocks — no API keys, network access, or MCP subprocess required.
 
 ---
 
 ## Key features added since initial build
 
-### Preprocessor node (input safety)
-Every query passes through a preprocessor node before the router:
-- **Spell-check:** `pyspellchecker` runs offline to detect misspellings. If found, an LLM call (8-second timeout) corrects the query and shows a correction hint to the user.
-- **Profanity filter:** `better-profanity` with a curated whitelist of mild words. Blocked queries receive a polite refusal; the censored text is shown in the chat history.
+### Preprocessor node (input safety — four sequential guardrails)
+Every query passes through a preprocessor node before the router. Guardrails run in order; the first match short-circuits to END with no LLM cost:
+
+1. **Sensitive data (PII/PHI/secrets):** Regex-based offline detection of SSNs, credit/debit card numbers, phone numbers, email addresses, API keys (Anthropic, OpenAI, AWS, Google), private key blocks, JWT tokens, and password patterns. Returns: *"You have shared sensitive information. Please re-frame your question by removing any personal or confidential details (such as {detected})."*
+
+2. **Profanity filter:** `better-profanity` with a curated whitelist of mild financial-context words (`hell`, `damn`, `crap`, etc.). Returns a polite refusal directing the user back to financial topics.
+
+3. **Out-of-scope block:** Two-tier offline check — if the query contains any finance signal (invest, stock, tax, retire, crypto, etc.) it passes immediately. If no finance signal is found, a blocklist of off-topic patterns (acting, landscaping, Java programming, recipes, travel, medical advice, etc.) is checked. Returns: *"Sorry, I am not qualified to answer this. Please keep your questions to the list on the left in Finnie's Corner."*
+
+4. **Spell-check:** `pyspellchecker` runs offline to detect misspellings. If found, an LLM call (8-second timeout) corrects the query and shows a correction hint to the user. Skipped entirely for clean queries — zero extra latency.
 
 ### MCP server (Milestone 11)
 A FastMCP server exposes `get_live_price`, `get_stock_quote_extended`, `get_exchange_rate`, and `convert_currency` over stdio transport. The `MarketAnalysisAgent` and `PortfolioAnalysisAgent` call these tools via a sync client wrapper. If MCP is unavailable, agents fall back to direct `yfinance` calls transparently.
@@ -448,7 +454,7 @@ The FAISS index and articles are excluded from git (large binary + content licen
 | News sentiment | LLM-classified Bullish/Bearish/Neutral + impact score 1–5 |
 | Input safety | Spell-check (offline + LLM) + profanity filter with whitelist |
 | Disclaimer compliance | Every agent appends educational disclaimer |
-| Test coverage | 333 tests — agents, MCP, workflow, router, preprocessor, base agent, LLM factory, smoke |
+| Test coverage | 376 tests — agents, MCP, workflow, router, preprocessor, guardrails, LLM factory, smoke |
 | Deployability | Provider-switchable LLM (Anthropic / Bedrock / Gemini) via single config change |
 
 ---
