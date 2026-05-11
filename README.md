@@ -206,7 +206,8 @@ ai-finance-assistant/
     ├── test_base_agent.py       # _invoke Bedrock list normalisation, _safe_invoke, disclaimer
     ├── test_session.py          # Portfolio persistence: load/save/clear (file I/O, no Streamlit)
     ├── test_smoke.py            # End-to-end run_query() through compiled LangGraph + fence filter
-    └── test_llm_client.py       # LLM factory: correct class per provider, region config, bad provider
+    ├── test_llm_client.py       # LLM factory: correct class per provider, region config, bad provider
+    └── test_components.py       # render_agent_badge: single/multi-agent, icons, unknown agents
 ```
 
 ---
@@ -366,7 +367,7 @@ Coverage report:
 pytest tests/ --cov=src --cov-report=term-missing
 ```
 
-**Test suite:** 376 tests across all agents, MCP server/client, utilities, workflow graph, multi-agent router, preprocessor, base agent, LLM client factory, portfolio persistence, and full end-to-end smoke tests. All tests use mocks — no API keys, network access, or MCP subprocess required.
+**Test suite:** 386 tests across all agents, MCP server/client, utilities, workflow graph, multi-agent router, preprocessor, base agent, LLM client factory, portfolio persistence, UI components, and full end-to-end smoke tests. All tests use mocks — no API keys, network access, or MCP subprocess required.
 
 ---
 
@@ -428,7 +429,7 @@ The FAISS index and articles are excluded from git (large binary + content licen
 
 **MCP with graceful fallback:** The MCP server adds a proper tool-calling layer for live prices and forex. Agents always have a direct `yfinance` fallback, so the app runs even if `mcp` or `langchain-mcp-adapters` is not installed.
 
-**Inline rich panels:** Structured data (charts, news cards, tables) renders inline below the relevant chat response rather than in separate tabs. The UI adapts to context automatically.
+**Inline rich panels:** Structured data (charts, news cards, tables) renders inline below the relevant chat response rather than in separate tabs. The UI adapts to context automatically. For multi-agent responses, all agent badges are shown separated by a `·` (e.g. `📈 Market Analysis · 🧾 Tax Education`).
 
 **Market agent tuple return:** `MarketAnalysisAgent.process()` returns a `(text, dict)` tuple when a ticker is found. The dict carries `price_history` and `fundamentals` for the Plotly chart panel — no separate data-fetch step in the graph.
 
@@ -454,7 +455,7 @@ The FAISS index and articles are excluded from git (large binary + content licen
 | News sentiment | LLM-classified Bullish/Bearish/Neutral + impact score 1–5 |
 | Input safety | Spell-check (offline + LLM) + profanity filter with whitelist |
 | Disclaimer compliance | Every agent appends educational disclaimer |
-| Test coverage | 376 tests — agents, MCP, workflow, router, preprocessor, guardrails, LLM factory, smoke |
+| Test coverage | 386 tests — agents, MCP, workflow, router, preprocessor, guardrails, UI components, smoke |
 | Deployability | Provider-switchable LLM (Anthropic / Bedrock / Gemini) via single config change |
 
 ---

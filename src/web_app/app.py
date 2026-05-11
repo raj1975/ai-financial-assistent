@@ -172,9 +172,10 @@ for msg in st.session_state.messages:
 
         # Render inline rich panel for assistant messages
         if msg["role"] == "assistant":
-            render_agent_badge(msg.get("agent", ""))
+            meta = msg.get("metadata", {})
+            agents_in_msg = meta.get("_agents") or [msg.get("agent", "")]
+            render_agent_badge(agents_in_msg)
             agent = msg.get("agent", "")
-            meta  = msg.get("metadata", {})
 
             if agent == "market_analysis":
                 render_market_panel(meta)
@@ -257,8 +258,11 @@ if user_input:
             final_state = get_stream_final_state("latest")
 
             agent           = final_state.get("agent", "finance_qa")
+            agents          = final_state.get("agents") or [agent]
             metadata        = final_state.get("metadata", {})
             correction_note = final_state.get("query_correction_note")
+            # Store agents list in metadata so chat history can re-render badges
+            metadata["_agents"] = agents
 
             # If the preprocessor blocked the query (profanity), the stream
             # yielded nothing — clear the "Retrieving..." slot and show the
@@ -273,7 +277,7 @@ if user_input:
             if correction_note:
                 st.caption(f"✏️ {correction_note}")
 
-            render_agent_badge(agent)
+            render_agent_badge(agents)
 
             # Persist selected agent for sidebar context
             st.session_state.last_agent = agent

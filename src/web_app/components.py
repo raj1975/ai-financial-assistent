@@ -21,10 +21,20 @@ _AGENT_LABELS = {
 }
 
 
-def render_agent_badge(agent: str) -> None:
-    if agent in _AGENT_LABELS:
-        label, icon = _AGENT_LABELS[agent]
-        st.caption(f"{icon} **{label}**")
+def render_agent_badge(agents: list[str] | str) -> None:
+    """
+    Renders one badge per agent. Accepts either a list of agent names
+    (multi-agent queries) or a single agent name string (backward-compat).
+    """
+    if isinstance(agents, str):
+        agents = [agents]
+    parts = []
+    for agent in agents:
+        if agent in _AGENT_LABELS:
+            label, icon = _AGENT_LABELS[agent]
+            parts.append(f"{icon} **{label}**")
+    if parts:
+        st.caption("  ·  ".join(parts))
 
 
 # ---------------------------------------------------------------------------
